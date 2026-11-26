@@ -15,6 +15,7 @@ import string
 import hmac
 from OpenSSL import SSL
 from dotenv import load_dotenv
+import secrets
 
 load_dotenv()
 
@@ -25,7 +26,7 @@ class SmartNetworkThermometer (threading.Thread) :
 
 
     def __init__ (self, source, updatePeriod, port, max_tokens=10, token_ttl_seconds=3600) :
-        threading.Thread.__init__(self, daemon = True) 
+        threading.Thread.__init__(self, daemon = True)
         #set daemon to be true, so it doesn't block program from exiting
         self.source = source
         self.updatePeriod = updatePeriod
@@ -42,10 +43,10 @@ class SmartNetworkThermometer (threading.Thread) :
         ctx = SSL.Context(SSL.DTLS_METHOD)
         ctx.use_certificate_file("server.crt", SSL.FILETYPE_PEM)
         ctx.use_privatekey_file("server.key", SSL.FILETYPE_PEM)
-        
+
         raw_socket = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
         raw_socket.bind(("127.0.0.1", port))
-        
+
         # Wrap UDP socket using pyOpenSSL Connection
         self.serverSocket = SSL.Connection(ctx, raw_socket)
         fcntl.fcntl(raw_socket, fcntl.F_SETFL, os.O_NONBLOCK)
@@ -71,7 +72,7 @@ class SmartNetworkThermometer (threading.Thread) :
         self.source = source
 
     def setUpdatePeriod(self, updatePeriod) :
-        self.updatePeriod = updatePeriod 
+        self.updatePeriod = updatePeriod
 
     def setDegreeUnit(self, s) :
         self.deg = s
@@ -104,7 +105,8 @@ class SmartNetworkThermometer (threading.Thread) :
                             if len(self.tokens) >= self.max_tokens:
                                 self.serverSocket.sendto(b"Server at Capacity\n", addr)
                                 continue
-                            new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
+                            new_token = secrets.token_hex(16)  # 32 hex characters
+                            #new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
 
                             # Store token with their expiration timestamp
                             self.tokens[new_token] = time.time() + self.token_ttl
@@ -134,7 +136,7 @@ class SmartNetworkThermometer (threading.Thread) :
 
 
     def run(self) : #the running function
-        while True : 
+        while True :
             try :
                 msg, addr = self.serverSocket.recvfrom(1024)
                 msg = msg.decode("utf-8").strip()
@@ -151,13 +153,13 @@ class SmartNetworkThermometer (threading.Thread) :
                             self.serverSocket.sendto(b"Bad Command\n", addr)
                 elif len(cmds) == 2 :
                     if cmds[0] in self.open_cmds : #if its AUTH or LOGOUT
-                        self.processCommands(msg, addr) 
+                        self.processCommands(msg, addr)
                     else :
                         self.serverSocket.sendto(b"Authenticate First\n", addr)
                 else :
                     # otherwise bad command
                     self.serverSocket.sendto(b"Bad Command\n", addr)
-    
+
             except IOError as e :
                 if e.errno == errno.EWOULDBLOCK :
                     #do nothing
