@@ -7,10 +7,10 @@
 ### Patch
 
 Add the library
-![](./img/patch01-predict_token.png)
+![](./../img/patch01-predict_token.png)
 
 Fix token generation
-![](./img/patch02-predict_token.png)
+![](./../img/patch02-predict_token.png)
 
 ### Test Script
 
@@ -45,10 +45,10 @@ When we run on the patched code, tokens created with secrets (which contain 128 
 
 Running `uv run pytest test_token_prediction.py -v -s` will test our code.
 Unpatched results:
-![](./img/pytest-Predict_Token-Failed.png)
+![](./../img/pytest-Predict_Token-Failed.png)
 
 Patched results
-![](./img/pytest-Predict_Token-Passed.png)
+![](./../img/pytest-Predict_Token-Passed.png)
 
 We can see that the unpatched test produces identical tokens, while the patched test produces different tokens.
 
