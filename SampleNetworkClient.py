@@ -87,7 +87,6 @@ class SimpleNetworkClient :
 
     def setTemperatureF(self, p, tok):
         payload = bytes((tok + ";SET_DEGF"), 'utf-8')
-        print(payload)
         try:
             ctx = SSL.Context(SSL.DTLS_METHOD)
             raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
