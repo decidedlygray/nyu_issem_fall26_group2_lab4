@@ -12,7 +12,7 @@ The fix is to catch the exceptions the loop wasn't catching, so a bad message is
 Specifically, we'll catch the known easy path of triggering a `UnicodeDecodeError`, as well as add a generic catch-all generic exception.
 
 Here is what the patch looks like:
-![](./img/lab4_vulnfix_uncaught_ex_patchdiff.png)
+![](./../img/lab4_vulnfix_uncaught_ex_patchdiff.png)
 
 
 ## The Test Case
@@ -84,10 +84,10 @@ The incubator's thermometer no longer crashes from a message that is not valid U
 As noted in previous sections, the control cases PASS. Before the patch the test cases FAIL. After the patch they PASS.
 
 Here is the before screenshot:
-![](./img/lab4_vulnfix_uncaught_ex_prepatch_tests.png)
+![](./../img/lab4_vulnfix_uncaught_ex_prepatch_tests.png)
 
 Here is a screenshot of the tests after the patch:
-![](./img/lab4_vulnfix_uncaught_ex_postpatch_tests.png)
+![](./../img/lab4_vulnfix_uncaught_ex_postpatch_tests.png)
 
 7. Explanation
 

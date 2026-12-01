@@ -18,9 +18,9 @@ The `processCommands()` has been split into two new functions:
 Then `SampleNetworkServer.py` had `SmartNetworkThermometer.run()` refactored to call these in the proper place. See the patch details below.
 
 Here is the patch:
-![](./img/lab4_vulnfix_cmd_inj_patchdiff_1.png)
-![](./img/lab4_vulnfix_cmd_inj_patchdiff_2.png)
-![](./img/lab4_vulnfix_cmd_inj_patchdiff_3.png)
+![](./../img/lab4_vulnfix_cmd_inj_patchdiff_1.png)
+![](./../img/lab4_vulnfix_cmd_inj_patchdiff_2.png)
+![](./../img/lab4_vulnfix_cmd_inj_patchdiff_3.png)
 
 
 ## The Test Case
@@ -94,10 +94,10 @@ A protected command can no longer be run without logging in by adding it behind 
 As noted in previous sections, the control cases PASS before and after the patch. Before the patch the test cases FAIL. After the patch they PASS.
 
 Here is the before screenshot:
-![](./img/lab4_vulnfix_cmd_inj_prepatch_tests.png)
+![](./../img/lab4_vulnfix_cmd_inj_prepatch_tests.png)
 
 Here is a screenshot of the tests after the patch:
-![](./img/lab4_vulnfix_cmd_inj_postpatch_tests.png)
+![](./../img/lab4_vulnfix_cmd_inj_postpatch_tests.png)
 
 7. Explanation
 
