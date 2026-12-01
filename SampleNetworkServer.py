@@ -15,6 +15,7 @@ import string
 import hmac
 from OpenSSL import SSL
 from dotenv import load_dotenv
+import secrets
 
 load_dotenv()
 
@@ -25,7 +26,7 @@ class SmartNetworkThermometer (threading.Thread) :
 
 
     def __init__ (self, source, updatePeriod, port, max_tokens=10, token_ttl_seconds=3600) :
-        threading.Thread.__init__(self, daemon = True) 
+        threading.Thread.__init__(self, daemon = True)
         #set daemon to be true, so it doesn't block program from exiting
         self.source = source
         self.updatePeriod = updatePeriod
@@ -42,10 +43,10 @@ class SmartNetworkThermometer (threading.Thread) :
         ctx = SSL.Context(SSL.DTLS_METHOD)
         ctx.use_certificate_file("server.crt", SSL.FILETYPE_PEM)
         ctx.use_privatekey_file("server.key", SSL.FILETYPE_PEM)
-        
+
         raw_socket = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
         raw_socket.bind(("127.0.0.1", port))
-        
+
         # Wrap UDP socket using pyOpenSSL Connection
         self.serverSocket = SSL.Connection(ctx, raw_socket)
         fcntl.fcntl(raw_socket, fcntl.F_SETFL, os.O_NONBLOCK)
@@ -71,7 +72,7 @@ class SmartNetworkThermometer (threading.Thread) :
         self.source = source
 
     def setUpdatePeriod(self, updatePeriod) :
-        self.updatePeriod = updatePeriod 
+        self.updatePeriod = updatePeriod
 
     def setDegreeUnit(self, s) :
         self.deg = s
@@ -104,7 +105,8 @@ class SmartNetworkThermometer (threading.Thread) :
                             if len(self.tokens) >= self.max_tokens:
                                 self.serverSocket.sendto(b"Server at Capacity\n", addr)
                                 continue
-                            new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
+                            new_token = secrets.token_hex(16)  # 32 hex characters
+                            #new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
 
                             # Store token with their expiration timestamp
                             self.tokens[new_token] = time.time() + self.token_ttl
@@ -134,7 +136,7 @@ class SmartNetworkThermometer (threading.Thread) :
 
 
     def run(self) : #the running function
-        while True : 
+        while True :
             try :
                 msg, addr = self.serverSocket.recvfrom(1024)
                 msg = msg.decode("utf-8").strip()
@@ -151,13 +153,13 @@ class SmartNetworkThermometer (threading.Thread) :
                             self.serverSocket.sendto(b"Bad Command\n", addr)
                 elif len(cmds) == 2 :
                     if cmds[0] in self.open_cmds : #if its AUTH or LOGOUT
-                        self.processCommands(msg, addr) 
+                        self.processCommands(msg, addr)
                     else :
                         self.serverSocket.sendto(b"Authenticate First\n", addr)
                 else :
                     # otherwise bad command
                     self.serverSocket.sendto(b"Bad Command\n", addr)
-    
+
             except IOError as e :
                 if e.errno == errno.EWOULDBLOCK :
                     #do nothing
@@ -219,30 +221,31 @@ class SimpleClient :
         self.incLn.set_data(range(30), self.incTemps)
         return self.incLn,
 
-UPDATE_PERIOD = .05 #in seconds
-SIMULATION_STEP = .1 #in seconds
+if __name__ == "__main__":
+    UPDATE_PERIOD = .05 #in seconds
+    SIMULATION_STEP = .1 #in seconds
 
-#create a new instance of IncubatorSimulator
-bob = infinc.Human(mass = 8, length = 1.68, temperature = 36 + 273)
-#bobThermo = infinc.SmartThermometer(bob, UPDATE_PERIOD)
-bobThermo = SmartNetworkThermometer(bob, UPDATE_PERIOD, 23456)
-bobThermo.start() #start the thread
+    #create a new instance of IncubatorSimulator
+    bob = infinc.Human(mass = 8, length = 1.68, temperature = 36 + 273)
+    #bobThermo = infinc.SmartThermometer(bob, UPDATE_PERIOD)
+    bobThermo = SmartNetworkThermometer(bob, UPDATE_PERIOD, 23456)
+    bobThermo.start() #start the thread
 
-inc = infinc.Incubator(width = 1, depth=1, height = 1, temperature = 37 + 273, roomTemperature = 20 + 273)
-#incThermo = infinc.SmartNetworkThermometer(inc, UPDATE_PERIOD)
-incThermo = SmartNetworkThermometer(inc, UPDATE_PERIOD, 23457)
-incThermo.start() #start the thread
+    inc = infinc.Incubator(width = 1, depth=1, height = 1, temperature = 37 + 273, roomTemperature = 20 + 273)
+    #incThermo = infinc.SmartNetworkThermometer(inc, UPDATE_PERIOD)
+    incThermo = SmartNetworkThermometer(inc, UPDATE_PERIOD, 23457)
+    incThermo.start() #start the thread
 
-incHeater = infinc.SmartHeater(powerOutput = 1500, setTemperature = 45 + 273, thermometer = incThermo, updatePeriod = UPDATE_PERIOD)
-inc.setHeater(incHeater)
-incHeater.start() #start the thread
+    incHeater = infinc.SmartHeater(powerOutput = 1500, setTemperature = 45 + 273, thermometer = incThermo, updatePeriod = UPDATE_PERIOD)
+    inc.setHeater(incHeater)
+    incHeater.start() #start the thread
 
-sim = infinc.Simulator(infant = bob, incubator = inc, roomTemp = 20 + 273, timeStep = SIMULATION_STEP, sleepTime = SIMULATION_STEP / 10)
+    sim = infinc.Simulator(infant = bob, incubator = inc, roomTemp = 20 + 273, timeStep = SIMULATION_STEP, sleepTime = SIMULATION_STEP / 10)
 
-sim.start()
+    sim.start()
 
-sc = SimpleClient(bobThermo, incThermo)
+    sc = SimpleClient(bobThermo, incThermo)
 
-plt.grid()
-plt.show()
+    plt.grid()
+    plt.show()
 
