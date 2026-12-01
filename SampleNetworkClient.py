@@ -54,7 +54,7 @@ class SimpleNetworkClient :
         ctx = SSL.Context(SSL.DTLS_METHOD)
         raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
         s = SSL.Connection(ctx, raw_s)
-        s.connect(("127.0.0.1", p))
+        #s.connect(("127.0.0.1", p))
 #
         s.sendto(payload, ("127.0.0.1", p))
         #s.sendto(b"%s;GET_TEMP" % tok, ("127.0.0.1", p))
@@ -66,7 +66,7 @@ class SimpleNetworkClient :
         ctx = SSL.Context(SSL.DTLS_METHOD)
         raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
         s = SSL.Connection(ctx, raw_s)
-        s.connect(("127.0.0.1", p))
+        #s.connect(("127.0.0.1", p))
 #
         s.sendto(b"AUTH %s;" % pw, ("127.0.0.1", p))
         msg, addr = s.recvfrom(1024)
@@ -78,7 +78,7 @@ class SimpleNetworkClient :
             ctx = SSL.Context(SSL.DTLS_METHOD)
             raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
             s = SSL.Connection(ctx, raw_s)
-            s.connect(("127.0.0.1", p))
+            #s.connect(("127.0.0.1", p))
 #
             s.sendto(payload, ("127.0.0.1", p))
         except Exception as ex:
@@ -91,7 +91,7 @@ class SimpleNetworkClient :
             ctx = SSL.Context(SSL.DTLS_METHOD)
             raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
             s = SSL.Connection(ctx, raw_s)
-            s.connect(("127.0.0.1", p))
+            #s.connect(("127.0.0.1", p))
 #
             s.sendto(payload, ("127.0.0.1", p))
         except Exception as ex:
@@ -104,7 +104,7 @@ class SimpleNetworkClient :
             ctx = SSL.Context(SSL.DTLS_METHOD)
             raw_s = socket.socket(family=socket.AF_INET, type=socket.SOCK_DGRAM)
             s = SSL.Connection(ctx, raw_s)
-            s.connect(("127.0.0.1", p))
+            #s.connect(("127.0.0.1", p))
 #
             s.sendto(payload, ("127.0.0.1", p))
         except Exception as ex:

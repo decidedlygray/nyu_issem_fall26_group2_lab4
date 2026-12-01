@@ -34,7 +34,7 @@ def encrypt_password(password):
 
 # Verify password
 def verify_password(conn, user_password):
-    db_query = "SELECT * FROM users"
+    db_query = "SELECT * FROM users" # if passing params in the future, be sure to parameterize
     db_result = conn.execute(db_query).fetchone()
     db_password = db_result[1]
     encrypted_password = encrypt_password(user_password)
@@ -63,15 +63,7 @@ def login():
             is_auth = snc.authenticate(23456, bytes(auth_secret, 'utf-8'))
             return render_template('authenticate.html', Temp="0.00", Token=is_auth.decode('utf-8'))
         else:
-            try:
-                db_message = ''
-                db_query = "SELECT * FROM users WHERE password = '" + password + "'" 
-                db_password = conn.execute(db_query).fetchone()
-                for x in db_password:
-                    db_message = db_message + ":" + str(x)
-                return render_template('login.html', Err=str(db_message))
-            except Exception as ex:
-                return render_template('login.html', Err=ex)
+            # Password could not be verified, show error
             return render_template('login.html', Err="Wrong password")
 
 
