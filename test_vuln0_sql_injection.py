@@ -86,7 +86,7 @@ def test_known_sqli_payloads(client, payload):
     # print(f'\nstatus: {status}')
     # print(f'\npage: {page}')
     assert status == 200, f"expected 200 OK, got {status}"
-    assert ":101:b'0123456789abcdef" not in page, "SQLi didnt dump sqlite database"
+    assert ":101:b'0123456789abcdef" not in page, "expected no users table data on the page"
     assert "You are successfully authenticated!" not in page, "the correct password did not reach the authenticated page"
     assert "Wrong password" in page, f"expected 'Wrong password'"
 
