@@ -107,7 +107,8 @@ class SmartNetworkThermometer (threading.Thread) :
                         self.serverSocket.sendto(b"Server at Capacity\n", addr)
                         #continue
                         return
-                    new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
+                    new_token = secrets.token_hex(16)
+                    #new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
 
                     # Store token with their expiration timestamp
                     self.tokens[new_token] = time.time() + self.token_ttl
@@ -176,7 +177,7 @@ class SmartNetworkThermometer (threading.Thread) :
                     #do nothing for now
                     pass
                 msg = ""
-            
+
             # Fixes for Uncaught Exception vuln
             except UnicodeDecodeError as e:
                 # Not valid UTF-8, so it can't be a command: ignore it.

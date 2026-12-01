@@ -5,8 +5,6 @@ import threading
 
 from SampleNetworkServer import SmartNetworkThermometer
 
-# https://github.com/decidedlygray/nyu_issem_fall26_group2_lab4
-# https://github.com/users/decidedlygray/projects/7/views/1
 
 class FakeSocket:
     """Records what the server would have sent over the network."""
@@ -31,7 +29,7 @@ def make_server():
 def get_tokens(server, n):
     tokens = []
     for _ in range(n):
-        server.processCommands("AUTH test-secret", ("127.0.0.1", 9999))
+        server.processOpenCommands("AUTH test-secret", ("127.0.0.1", 9999))
         token = server.serverSocket.sent[-1].decode("utf-8")
         assert token in server.tokens, f"No token issued: {token!r}"
         tokens.append(token)
