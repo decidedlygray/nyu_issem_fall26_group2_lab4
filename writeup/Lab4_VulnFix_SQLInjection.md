@@ -35,8 +35,9 @@ uv add --dev pytest
 uv sync
 ```
 
-Run a copy of the `SampleNetworkServer.py` in a separate terminal:
+Run a copy of the `SampleNetworkServer.py` in a separate terminal on the fixed branch:
 ```bash
+git switch vuln0-sql-injection 
 uv run python SampleNetworkServer.py
 ```
 
@@ -44,8 +45,9 @@ To observe the PASS conditions, use the latest commit in the Git repo.
 
 3. Expected Result
 
-To execute the new test:
+To execute the new test, got to the fixed branch and execute the test script:
 ```bash
+git switch vuln0-sql-injection 
 uv run pytest test_vuln0_sql_injection.py -v
 ```
 
