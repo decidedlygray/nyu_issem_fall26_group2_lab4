@@ -90,38 +90,46 @@ class SmartNetworkThermometer (threading.Thread) :
 
         return self.curTemperature
 
-    def processCommands(self, msg, addr) :
+    def processOpenCommands(self, msg, addr):
+        # for ref: open_cmds = ["AUTH", "LOGOUT"]
+        cmd, sc, tail = msg.partition(';')
+        cs = cmd.split(' ')
+        if tail or len(cs) != 2:
+            self.serverSocket.sendto(b"Bad Command\n", addr)
+        elif cs[0] == "AUTH":
+            # Replace Hardcoded Password with auth_secret from .env, and use hmac.compare_digest() to prevent timing attack.
+            if hmac.compare_digest(cs[1].encode(), self.auth_secret.encode()) :
+                with self.token_lock:
+                    # Remove expired tokens to prevent memory issues
+                    self._clean_expired_tokens()
+                    # enforce maximum token limit
+                    if len(self.tokens) >= self.max_tokens:
+                        self.serverSocket.sendto(b"Server at Capacity\n", addr)
+                        #continue
+                        return
+                    new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
+
+                    # Store token with their expiration timestamp
+                    self.tokens[new_token] = time.time() + self.token_ttl
+
+                    self.serverSocket.sendto(new_token.encode("utf-8"), addr)
+            else:
+                self.serverSocket.sendto("Incorrect password".encode("utf-8"), addr)
+        elif cs[0] == "LOGOUT":
+            with self.token_lock:
+                token_to_remove = cs[1]
+                if token_to_remove in self.tokens:
+                    del self.tokens[token_to_remove]
+        else : #unknown command
+            self.serverSocket.sendto(b"Invalid Command\n", addr)
+
+
+    # call from run after token check
+    def processProtectedCommands(self, msg, addr) :
+        # for ref: prot_cmds = ["SET_DEGF", "SET_DEGC", "SET_DEGK", "GET_TEMP", "UPDATE_TEMP"]
         cmds = msg.split(';')
         for c in cmds :
-            cs = c.split(' ')
-            if len(cs) == 2 : #should be either AUTH or LOGOUT
-                if cs[0] == "AUTH":
-                    # Replace Hardcoded Password with auth_secret from .env, and use hmac.compare_digest() to prevent timing attack.
-                    if hmac.compare_digest(cs[1].encode(), self.auth_secret.encode()) :
-                        with self.token_lock:
-                            # Remove expired tokens to prevent memory issues
-                            self._clean_expired_tokens()
-                            # enforce maximum token limit
-                            if len(self.tokens) >= self.max_tokens:
-                                self.serverSocket.sendto(b"Server at Capacity\n", addr)
-                                continue
-                            new_token = secrets.token_hex(16)  # 32 hex characters
-                            #new_token = (''.join(random.choice(string.ascii_uppercase + string.ascii_lowercase + string.digits) for _ in range(16)))
-
-                            # Store token with their expiration timestamp
-                            self.tokens[new_token] = time.time() + self.token_ttl
-
-                            self.serverSocket.sendto(new_token.encode("utf-8"), addr)
-                    else:
-                        self.serverSocket.sendto("Incorrect password".encode("utf-8"), addr)
-                elif cs[0] == "LOGOUT":
-                    with self.token_lock:
-                        token_to_remove = cs[1]
-                        if token_to_remove in self.tokens:
-                            del self.tokens[token_to_remove]
-                else : #unknown command
-                    self.serverSocket.sendto(b"Invalid Command\n", addr)
-            elif c == "SET_DEGF" :
+            if c == "SET_DEGF" :
                 self.deg = "F"
             elif c == "SET_DEGC" :
                 self.deg = "C"
@@ -146,14 +154,14 @@ class SmartNetworkThermometer (threading.Thread) :
                     if semi != -1 : #if we found the semicolon
                         #print (msg)
                         if msg[:semi] in self.tokens : #if its a valid token
-                            self.processCommands(msg[semi+1:], addr)
+                            self.processProtectedCommands(msg[semi+1:], addr)
                         else :
                             self.serverSocket.sendto(b"Bad Token\n", addr)
                     else :
                             self.serverSocket.sendto(b"Bad Command\n", addr)
                 elif len(cmds) == 2 :
                     if cmds[0] in self.open_cmds : #if its AUTH or LOGOUT
-                        self.processCommands(msg, addr)
+                        self.processOpenCommands(msg, addr)
                     else :
                         self.serverSocket.sendto(b"Authenticate First\n", addr)
                 else :
