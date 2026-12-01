@@ -35,18 +35,28 @@ uv add --dev pytest
 uv sync
 ```
 
+Run a copy of the `SampleNetworkServer.py` in a separate terminal:
+```bash
+uv run python SampleNetworkServer.py
+```
+
 To observe the PASS conditions, use the latest commit in the Git repo.
 
 3. Expected Result
 
-Run `uv run pytest test_vuln0_sql_injection.py -v` to execute our test.
+To execute the new test:
+```bash
+uv run pytest test_vuln0_sql_injection.py -v
+```
 
 The expected results after the patch is applied are:
+```
 test_vuln0_sql_injection.py::test_known_password_login PASSED
 test_vuln0_sql_injection.py::test_bad_password_login PASSED
 test_vuln0_sql_injection.py::test_known_sqli_payloads[a' or 'b'='b] PASSED
 test_vuln0_sql_injection.py::test_known_sqli_payloads[' OR 1=1--] PASSED
 test_vuln0_sql_injection.py::test_known_sqli_payloads[' UNION SELECT user_id, password, act_token FROM users --] PASSED
+```
 
 4. Actual Result
 
