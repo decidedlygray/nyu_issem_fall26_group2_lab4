@@ -166,7 +166,14 @@ class SmartNetworkThermometer (threading.Thread) :
                     #do nothing for now
                     pass
                 msg = ""
-
+            
+            # Fixes for Uncaught Exception vuln
+            except UnicodeDecodeError as e:
+                # Not valid UTF-8, so it can't be a command: ignore it.
+                print("SmartNetworkThermometer: ignored a message that is not valid UTF-8")
+            except Exception as e :
+                # Any other unexpected error
+                print(f"SmartNetworkThermometer: ignored a message that caused {e}")
 
             self.updateTemperature()
             time.sleep(self.updatePeriod)
