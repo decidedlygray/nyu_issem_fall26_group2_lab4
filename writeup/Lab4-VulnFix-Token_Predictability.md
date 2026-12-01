@@ -1,19 +1,30 @@
-## Why the patch
+## Predictable Token Generation
 
 `secrets` draws from the operating system's cryptographic random source. `token_hex(16)` yields 128 bits of entropy as 32 hex characters, versus the old ~95 bits (16 × log₂62) from the Mersenne Twister. 
 
-## New functions (test_token_prediction.py)
+## Patch and Test Script (test_token_prediction.py)
+
+### Patch
+
+Add the library
+![](./img/patch01-predict_token.png)
+
+Fix token generation
+![](./img/patch02-predict_token.png)
+
+### Test Script
+
 
 - `FakeSocket`: stands in for the DTLS/UDP socket and records what the server "sends", so no network is needed.
-- `make_server()`: builds a `SmartNetworkThermometer` with `__new__` (skipping `__init__`, which needs certificates, a `.env` secret and a bound port) and sets only the attributes `processCommands` uses.
-- `get_tokens(server, n)`: sends `n` valid `AUTH` commands through the real `processCommands`, returns the tokens, and asserts each token was actually stored (so an error reply like "Incorrect password" can't cause a false result).
+- `make_server()`: builds a `SmartNetworkThermometer` with `__new__` (skipping `__init__`, which needs certificates, a `.env` secret and a bound port) and sets only the attributes `processOpenCommands` uses.
+- `get_tokens(server, n)`: sends `n` valid `AUTH` commands through the real `processOpenCommands`, returns the tokens, and asserts each token was actually stored (so an error reply like "Incorrect password" can't cause a false result).
 - `test_tokens_not_predictable()`: saves the `random` state, collects tokens, replays the state, collects tokens again, and asserts the two lists differ.
 
-## How to write a test case
+## Test Case
 
 1. Test Case Description:
 
-Verify that authentication tokens issued by `SmartNetworkThermometer.processCommands` cannot be predicted by an attacker who replicates the token generator's state. The test saves the generator state, has the server issue tokens, replays the saved state, has the server issue tokens again, and compares the two sets.
+Verify that authentication tokens issued by `SmartNetworkThermometer.processOpenCommands` cannot be predicted by an attacker who replicates the token generator's state. The test saves the generator state, has the server issue tokens, replays the saved state, has the server issue tokens again, and compares the two sets.
 
 2. Pre Condition:
 
@@ -34,11 +45,10 @@ When we run on the patched code, tokens created with secrets (which contain 128 
 
 Running `uv run pytest test_token_prediction.py -v -s` will test our code.
 Unpatched results:
-![](./pytest-Failed-v1.png)
-![](./pytest-Failed-v2.png)
+![](./img/pytest-Predict_Token-Failed.png)
 
 Patched results
-![](./pytest-Passed.png)
+![](./img/pytest-Predict_Token-Passed.png)
 
 We can see that the unpatched test produces identical tokens, while the patched test produces different tokens.
 
@@ -57,6 +67,6 @@ Patched code generates tokens that an attacker is not able to reproduce, because
 
 7. Explanation: 
 
-The test calls the real `processCommands` and sees if an attacker could replay a known generator state to reproduce the server's tokens.  With `random`, the same state always produces the same tokens. With `secrets`, the tokens are not dependent on the servers' state, so `random.setstate()` does not assist an attacker.
+The test calls the real `processOpenCommands` and sees if an attacker could replay a known generator state to reproduce the server's tokens.  With `random`, the same state always produces the same tokens. With `secrets`, the tokens are not dependent on the servers' state, so `random.setstate()` does not assist an attacker.
 The test only covers a specific attack (a state replay attack). It does not prove tokens are unpredictable in general, only that tokens that come from `secrets` don't rely on the state of the server, and thus are not susceptible to an attack that captures the servers' state.
 

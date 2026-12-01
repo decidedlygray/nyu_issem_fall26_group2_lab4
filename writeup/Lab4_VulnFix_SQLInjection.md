@@ -10,7 +10,7 @@ Normally, to fix this type of vulnerability we would parameterize the query. Thi
 In this case however, none of the code around the database query serves any purpose. By this point in execution, the password has already been checked in `verify_password()` to set `is_password`. The database call is redundant and can just be deleted.
 
 Here is what the patch looks like:
-![](./lab4_vulnfix_sqli_patchdiff.png)
+![](./img/lab4_vulnfix_sqli_patchdiff.png)
 
 ## The Test Case
 
@@ -65,10 +65,10 @@ test_vuln0_sql_injection.py::test_known_sqli_payloads[' UNION SELECT user_id, pa
 Success!
 
 Before the patch is applied we see the expected test cases FAIL (known-good control cases PASS):
-![](./lab4_vulnfix_sqli_prepatch_tests.png)
+![](./img/lab4_vulnfix_sqli_prepatch_tests.png)
 
 After the patch, the expected test cases PASS now:
-![](./lab4_vulnfix_sqli_postpatch_tests.png)
+![](./img/lab4_vulnfix_sqli_postpatch_tests.png)
 
 5. Post Condition
 
